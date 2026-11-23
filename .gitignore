@@ -1,0 +1,20 @@
+# Secretos, credenciales y certificados
+*.key
+*.pem
+*.crt
+*.pfx
+*.env
+secrets/
+credentials*
+
+# Respaldos sin sanitizar o exportaciones temporales
+configs/raw/
+*.bak
+*.bin
+*.rsc~
+
+# Archivos temporales del sistema y editores
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
