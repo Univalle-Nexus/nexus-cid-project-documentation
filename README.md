@@ -5,7 +5,6 @@
 
 ![Universidad del Valle](https://img.shields.io/badge/Universidad_del_Valle-Sede_Pacífico-B5121B?style=for-the-badge)
 ![Metodología](https://img.shields.io/badge/Metodología-Scrumban-0F4C81?style=for-the-badge)
-![Sprint 1](https://img.shields.io/badge/Sprint_1-Completado_100%25-2E7D32?style=for-the-badge)
 ![Infraestructura](https://img.shields.io/badge/Stack-pfSense_·_WireGuard_·_Linux-1B365D?style=for-the-badge)
 
 **Sede Central (Hub):** Buenaventura &nbsp;|&nbsp; **Sedes Remotas (Spokes):** Cali & Guapi &nbsp;|&nbsp; **Entorno:** VirtualBox (Infraestructura como Código)
