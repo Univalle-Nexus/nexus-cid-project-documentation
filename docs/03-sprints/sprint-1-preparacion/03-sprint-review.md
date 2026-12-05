@@ -1,15 +1,15 @@
 # Sprint 1 — Revisión del Sprint (Sprint Review)
-**Iteración:** Sprint 1 — Preparación  
-**Participantes:** Responsable de Producto (PO), Facilitador Ágil (SM), Líder Técnico / QA  
+**Iteración:** Sprint 1 — Preparación y Línea Base  
+**Participantes:** Ricardo Cuero (PO), Marilin Montes (SM), José Luis Mosquera (Líder Técnico / QA)  
 
 ## 1. Demostración y Aceptación de Historias (Definición de Terminado)
 | ID GitHub | Entregable Verificado en Repositorio | Ruta en Git | Estado PO | Observaciones de Aceptación |
 | :--- | :--- | :--- | :---: | :--- |
 | **HU-05** | Ficha de gestión, alcance, roles y criterios de éxito | `docs/01-gestion-del-proyecto/alcance-y-objetivos.md` | **Aceptada** | Cumple `CA-01`; roles Scrumban y pilares CID definidos. |
 | **HU-06** | Tablero Scrumban con políticas WIP y backlog de 16 HUs | Tablero GitHub Projects + `docs/02-planificacion/backlog/` | **Aceptada** | Cumple `CA-02` y `CA-03`; 3 sprints planificados. |
-| **HU-07** | Inventario de 11 activos críticos de red y servicios | `docs/04-seguridad-y-riesgos/inventario-activos.md` | **Aceptada** | Activos clasificados por sede, criticidad y dueño. |
-| **HU-08** | Arquitectura Hub-and-Spoke, VLANs, IPs y matriz de flujos | `docs/05-arquitectura-de-red/direccionamiento-ip.md` | **Aceptada** | Incluye 4 zonas en BV, túneles WireGuard y *default-deny*. |
-| **HU-16** | Matriz de 12 escenarios de amenaza y vulnerabilidad | `docs/04-seguridad-y-riesgos/amenazas-vulnerabilidades.md` | **Aceptada** | Cumple `CA-05` (mínimo 3 escenarios por cada pilar CID). |
+| **HU-07** | Inventario de 11 activos críticos de red y servicios | `docs/04-seguridad-y-riesgos/inventario-activos.md` | **Aceptada** | Activos (`ACT-01` a `ACT-11`) clasificados por sede, criticidad y dueño. |
+| **HU-08** | Arquitectura Hub-and-Spoke, VLANs, IPs y matriz de flujos | `docs/05-arquitectura-de-red/direccionamiento-ip.md` | **Aceptada** | Incluye 4 zonas (`VLAN 10/20/30/40`), esquema `10.0.X.0/24`, túneles WireGuard y *default-deny*. |
+| **HU-16** | Matriz de 12 escenarios de amenaza y vulnerabilidad | `docs/04-seguridad-y-riesgos/amenazas-vulnerabilidades.md` | **Aceptada** | Cumple `CA-05` (4 escenarios por cada pilar CID). |
 | **HU-17** | Registro de 10 riesgos (6 técnicos y 4 de gestión) | `docs/04-seguridad-y-riesgos/matriz-riesgos.md` | **Aceptada** | Cumple `CA-05` y `CA-06`; valoración $P \times I$ y residual. |
 
 ## 2. Indicadores de Seguimiento del Sprint 1
