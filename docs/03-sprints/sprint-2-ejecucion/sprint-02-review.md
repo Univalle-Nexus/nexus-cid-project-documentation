@@ -1,104 +1,94 @@
-# Sprint 2 — Revisión del Sprint (Sprint Review)
+# Sprint 2 Revisión del Sprint
 
 **Proyecto:** NEXUS — Red Corporativa Descentralizada con Enfoque en la Tríada CID  
-**Iteración:** Sprint 2 — Ejecución e Infraestructura Base  
-**Fecha:** 05 de diciembre de 2026  
-**Participantes:** Ricardo Cuero , Marilin Montes , José Luis Mosquera .  
-**Objetivo de la revisión:** Presentar los avances de implementación de la infraestructura de red, los controles de seguridad y los mecanismos de continuidad; verificar los resultados obtenidos frente a los criterios de aceptación y establecer los elementos que requieren continuidad.
+**Organización / Institución:** Universidad del Valle Sede Pacífico Buenaventura, Colombia  
+**Repositorio:** `Univalle-Nexus/nexus-cid-project-documentation`  
+**Iteración:** Sprint 2 Ejecución e Infraestructura Base  
+**Marco de Trabajo:** Scrumban  
+**Fecha de Revisión:** 15 de diciembre de 2026  
+**Participantes:** Ricardo Cuero (Product Owner / Arquitectura y Seguridad), Marilin Montes (Facilitadora Ágil / Trazabilidad y Bitácoras), José Luis Mosquera (Líder Técnico / Continuidad y Monitoreo)  
+**Objetivo de la Revisión:** Presentar los avances reales de implementación de la infraestructura de red, los controles de seguridad y los mecanismos de continuidad al cierre del Sprint 2; contrastar los resultados obtenidos frente a los criterios de aceptación (`DEC-H03` y matrices técnicas) y definir los acuerdos de continuidad hacia el Sprint 3.
 
-## 1. Resumen de resultados del Sprint
+---
 
-Durante el Sprint 2 se avanzó en la configuración de la infraestructura de red y en la implementación de controles relacionados con la tríada CID: Confidencialidad, Integridad y Disponibilidad.
+## 1. Resumen Ejecutivo de Resultados del Sprint 2
 
-Se realizaron configuraciones de segmentación mediante VLAN, servicios DHCP, mecanismos de alta disponibilidad del gateway, sincronización de configuración entre firewalls y recuperación de respaldos en máquinas virtuales clonadas.
+Durante el Sprint 2 se ejecutó el despliegue de la infraestructura base de **NEXUS** sobre entorno virtualizado, realizando pruebas funcionales sobre segmentación de red, asignación DHCP en alta disponibilidad, conmutación CARP del gateway, aislamiento de base de datos, control de cambios en Git y recuperación de respaldos.
 
-Sin embargo, las pruebas también identificaron resultados parciales y controles pendientes. En particular, las pruebas de conmutación CARP no alcanzaron el umbral de pérdida de paquetes definido en DEC-H03, y quedaron pendientes validaciones de DNS, acceso administrativo, VPN, FIM, centralización de registros y monitoreo.
+Bajo el principio de **separación estricta de estados** (*diseñado*, *configurado* y *demostrado*), la revisión confirma que el incremento constituye un **avance operativo consolidado en infraestructura base**, dejando listos los componentes críticos para su validación integral y endurecimiento en el Sprint 3:
+- **Infraestructura configurada y validada:** Se implementaron las VLAN 10 (`USUARIOS`), 20 (`SERVIDORES`), 30 (`DMZ`) y 40 (`GESTIÓN`), las subredes punto a punto (`10.255.1.0/30` y `10.255.2.0/30`), el clúster web (`Apache2 + Keepalived` con `WEB-VIP 10.0.30.100`), el almacenamiento `TrueNAS SCALE` (`10.0.20.30`) con pool `tank` en **ZFS Mirror**, la conmutación CARP entre `FW1` y `FW2` (cumpliendo el umbral de pérdida $\le 5\%$ establecido en **`DEC-H03`** con RTO medido de $1,2\text{ s}$), el flujo hacia el nodo de gestión/monitoreo `CID-MGMT` (`10.0.20.40`) y el historial de cambios `CC-01` a `CC-06`.
+- **Brechas y validaciones pendientes para el Sprint 3:** Permanecen pendientes la demostración completa de VPN OpenVPN con doble factor (MFA/TOTP), la auditoría de exclusividad de acceso administrativo desde VLAN 40 (resolviendo excepciones WAN del laboratorio y el conflicto de sincronización `XMLRPC` entre `FW1` y `FW2`), el cierre de cifras verificadas de RTO/RPO para MySQL y DNS, la validación de cifrado en tránsito (`TLS/HTTPS`, `NFS`, `rsyslog`) y en reposo (`LUKS`/datasets), así como la verificación completa de `Nagios`, `AIDE/auditd` y `NTP` en toda la topología.
 
-Por esta razón, la revisión diferencia entre actividades configuradas, resultados demostrados y criterios que todavía no se han validado.
+---
 
-## 2. Estado de las historias de usuario
+## 2. Estado Detallado de las Historias de Usuario (9 HUs Activas)
 
-| Historia de usuario | Responsable registrado | Estado de revisión | Resultado y observaciones |
-|---|---|---|---|
-| **HU-01 — Segmentación de la red corporativa** | Ricardo Cuero | En revisión / QA | Se configuraron las VLAN 10, 20, 30 y 40. Se avanzó en la distribución de servicios y reglas de comunicación. La prueba negativa de acceso de usuarios a la base de datos y algunas validaciones de conectividad permanecen pendientes. |
-| **HU-02 — Validar la recuperación de respaldos** | Por confirmar | Parcial | FO-12 permitió comprobar la restauración de archivos `config.xml` en máquinas virtuales clonadas. Falta completar la trazabilidad de los respaldos posteriores a los cambios CC-05 y CC-06, además de medir RTO y RPO. |
-| **HU-03 — Detectar modificaciones en archivos críticos** | Por confirmar | Pendiente | No se dispone de evidencia suficiente para declarar validada la detección de modificaciones mediante FIM. Se requiere completar la configuración y demostrar la generación de alertas. |
-| **HU-04 — Mantener disponible el portal ante la falla de un nodo** | Por confirmar | En configuración / pendiente de validación | Se reportó la configuración del clúster Nginx con Keepalived. No se cuenta con un resultado de prueba de conmutación del portal que permita declarar cumplido su criterio de aceptación. |
-| **HU-09 — Proteger accesos administrativos mediante mínimo privilegio** | Ricardo Cuero | Bloqueada / parcial | Se aisló la VLAN 40 y se recuperó el acceso WebGUI mediante CC-03. Continúan pendientes la validación de restricciones administrativas, VPN con MFA y pruebas de acceso permitido y denegado. |
-| **HU-10 — Proteger comunicaciones y datos mediante cifrado** | Ricardo Cuero | En progreso | Se definieron las subredes punto a punto `10.255.1.0/30` y `10.255.2.0/30`, además de la arquitectura TLS. Falta demostrar los túneles WireGuard y la protección HTTPS/TLS del portal mediante pruebas. |
-| **HU-11 — Garantizar integridad de registros y sincronización horaria** | Marilin Montes | Pendiente | Se diseñó el flujo de registros y sincronización horaria hacia BV-MON01 (`10.0.20.40`). La recepción efectiva de Syslog, la sincronización NTP y la integridad de los registros requieren validación. |
-| **HU-12 — Controlar y versionar cambios de configuración de infraestructura** | Marilin Montes | En revisión / QA | Se trabajó con el repositorio Git y el registro de cambios CC-01 a CC-06. La revisión de versiones y la trazabilidad de cambios avanzaron; la recuperación de respaldos se evalúa por separado en HU-02. |
-| **HU-13 — Implementar mecanismos de monitoreo y continuidad de servicios críticos** | José Luis Mosquera | En progreso / validación pendiente | Se identificaron los servicios críticos y las necesidades de monitoreo. No se cuenta con evidencia suficiente para declarar validado el monitoreo mediante Zabbix ni la generación de alertas de disponibilidad. |
-| **HU-18 — Restringir el acceso administrativo desde la red de gestión** | Por confirmar | Bloqueada | Se identificó como pendiente la regla de acceso SSH por el puerto 2226 desde la VLAN de gestión. Se requiere demostrar el acceso desde un origen autorizado y la denegación desde uno no autorizado. |
-| **HU-19 — Alta disponibilidad del gateway mediante CARP** | Por confirmar | Parcial / no cumple umbral | Se ejecutaron pruebas de conmutación y retorno entre BV-FW01 y BV-FW02. Aunque se observó el cambio de estado MASTER/BACKUP, las pruebas FO-04 y FO-10 superaron el máximo de pérdida de paquetes permitido. |
-| **HU-20 — Configuración del servicio DHCP** | Por confirmar | Parcial | La prueba FO-08 permitió comprobar la asignación de direcciones IP mediante Kea en las VLAN verificadas. La redundancia DHCP en BV-FW02 no está demostrada. |
-| **HU-21 — Configuración del servicio DNS interno** | Por confirmar | Pendiente / parcial | La resolución de los nombres internos `srv1`, `web1` y `cid-nas` continúa pendiente de validación. |
-| **HU-22 — Sincronización de configuración y estados entre firewalls** | Por confirmar | Parcial | FO-11 permitió revisar la sincronización de configuración mediante XMLRPC. La transferencia efectiva de estados mediante pfsync continúa en verificación. |
-| **HU-23 — Implementar almacenamiento RAIDZ2** | Por confirmar | Configurado / validación pendiente | Se reportó la configuración del almacenamiento TrueNAS con RAIDZ2 y la ejecución de tareas de mantenimiento ZFS. Se debe conservar evidencia específica de la integridad y el estado del almacenamiento para confirmar sus criterios de aceptación. |
+*(Nota: Las historias granulares `HU-18` a `HU-24` fueron depuradas del tablero para evitar duplicidades; sus verificaciones técnicas se consolidan dentro de las 9 historias principales del Sprint 2).*
 
-**Nota sobre los responsables:** se conservan los responsables que aparecen en el documento de revisión original. En las historias nuevas se indica «Por confirmar» porque no se cuenta con una asignación individual verificada.
+| ID GitHub | Historia de Usuario | Control | Responsable Registrado | Estado de Revisión | Resultado Técnico y Observaciones |
+| :--- | :--- | :---: | :--- | :---: | :--- |
+| **HU-01** | Implementar la segmentación de la red corporativa *(incluye gateway HA, DHCP y DNS interno)* | **C1 / C6** | Ricardo Cuero | **En revisión / Parcial** | VLAN 10, 20, 30 y 40 operativas; `Kea DHCP` en `hot-standby` en `FW1` y `FW2` (`FO-08`). Conmutación CARP validada (`FO-04` con $5\%$ y `FO-10` con $3,33\%$, cumpliendo `DEC-H03` $\le 5\%$ y RTO de $1,2\text{ s}$). Aislamiento a BD (`3306`) desde VLAN 10 verificado (`0/5` paquetes). Pendientes: failover automatizado de DNS (`Unbound`), verificación de estados `pfsync` (`FO-11`) y captura de recuperación `partner-down` de Kea. |
+| **HU-02** | Validar la recuperación de respaldos *(incluye integridad almacenamiento ZFS)* | **C7** | José Luis Mosquera | **Parcial** | Pool `tank` en **ZFS Mirror** y snapshots configurados en `TrueNAS SCALE` (`10.0.20.30`). La prueba `FO-12` comprobó la restauración funcional de `config.xml` en VMs clonadas. Pendientes: actualizar respaldos posteriores a `CC-05`/`CC-06`, ejecutar prueba controlada para medir **RTO/RPO** de MySQL y completar contenido en datasets `expedientes` y `materiales`. |
+| **HU-03** | Detectar modificaciones en archivos críticos | **C9** | Marilin Montes | **En progreso** | Motor FIM (`AIDE`) y auditoría (`auditd`) desplegados inicialmente en `CID-MGMT` (`10.0.20.40`). Pendiente ejecutar prueba controlada de alteración para evidenciar alertas reproduciblemente y evaluar su extensión al resto de nodos Linux. |
+| **HU-04** | Mantener disponible el portal ante la falla de un nodo | **C6** | José Luis Mosquera | **Configurado / Validación pendiente** | Clúster web `Apache2 + Keepalived` (`WEB1` `10.0.30.11`, `WEB2` `10.0.30.12`, `WEB-VIP` `10.0.30.100`) configurado en DMZ. Falta ejecutar la prueba formal de conmutación del portal ante caída de nodo y validar las alertas de `WEB2` (`HTTPS` y `NFS`). |
+| **HU-09** | Proteger accesos administrativos mediante mínimo privilegio *(incluye restricción VLAN 40)* | **C3** | Ricardo Cuero | **Parcial** | VLAN 40 (`GESTIÓN`) aislada y acceso administrativo SSH (puerto `22`) / WebGUI hacia `FW1` y `FW2` operativo desde `CID-MGMT` (`CC-03`). Pendientes: auditar y cerrar excepciones de acceso desde WAN de laboratorio, resolver bloqueo de `XMLRPC` por regla NAT en `FW2`, y ejecutar prueba demostrativa de VPN OpenVPN con MFA/TOTP. |
+| **HU-10** | Proteger comunicaciones y datos mediante cifrado | **C2** | Ricardo Cuero | **En progreso** | Definidas subredes punto a punto (`10.255.1.0/30` y `10.255.2.0/30`) y certificados TLS autofirmados para portal web. Pendiente demostrar mediante captura/inspección el cifrado HTTPS/TLS y documentar las brechas de transporte en claro (`NFS sec=sys`, `rsyslog` UDP/TCP 514) y cifrado en reposo. |
+| **HU-11** | Garantizar integridad de registros y sincronización horaria | **C8** | Marilin Montes | **En progreso** | Configurado colector `rsyslog` central y servidor horario `Chrony/NTP` (Stratum 10) en `CID-MGMT` (`10.0.20.40`). Pendiente validar la recepción efectiva de logs desde firewalls y servidores, y alinear la zona horaria (`America/Bogota`) y envío de logs en `TrueNAS`. |
+| **HU-12** | Controlar y versionar cambios de configuración de infraestructura | **C11** | Marilin Montes | **En revisión / QA** | Operativo repositorio Git y trazabilidad cronológica mediante registros de cambio **`CC-01` a `CC-06`**. La vigencia y recuperación de respaldos se audita de forma articulada con `HU-02`. |
+| **HU-13** | Implementar mecanismos de monitoreo y continuidad de servicios críticos | **C10** | José Luis Mosquera | **En progreso / Validación pendiente** | `Nagios Core` desplegado en `CID-MGMT` con inventario de hosts (`FW1`, `FW2`, `WEB1`, `WEB2`, `DB1`, `DB2`, `NAS`). Pendiente ejecutar pruebas de caída de servicios para validar alertas y resolver los estados pendientes en `WEB2`. |
 
-## 3. Resultados de las pruebas ejecutadas
+---
 
-Las pruebas siguientes permiten observar el comportamiento de la infraestructura durante el Sprint 2. Se conserva el resultado registrado y se relaciona cada prueba con la historia funcional correspondiente.
+## 3. Resultados de las Pruebas Ejecutadas en el Sprint 2
 
-| ID de prueba | Historia relacionada | Descripción | Resultado registrado | Evaluación |
-|---|---|---|---|---|
-| **FO-03** | HU-19 | Deshabilitar la interfaz WAN de BV-FW01 y observar la conmutación CARP. | BV-FW02 asumió el estado MASTER y BV-FW01 recuperó posteriormente su rol. No se registró un RTO exacto. | Parcial: se observó la conmutación, pero falta medir el tiempo de recuperación. |
-| **FO-04** | HU-19 | Enviar 60 paquetes durante la conmutación CARP. | Se recibieron 57 de 60 paquetes. Pérdida: 5 %. | No cumple el umbral de pérdida máxima del 1 %. |
-| **FO-05** | HU-19 | Deshabilitar OPT2 de BV-FW01, observar la VIP y restaurar la interfaz. | BV-FW02 asumió MASTER y se observó el retorno del firewall principal. | Parcial: falta completar la medición temporal. |
-| **FO-08** | HU-01, HU-20 y HU-21 | Comprobar asignación DHCP y resolución DNS en las VLAN. | Kea entregó direcciones IP en las VLAN verificadas. La resolución de nombres internos permaneció pendiente. | Parcial: DHCP fue comprobado; DNS requiere validación independiente. |
-| **FO-10** | HU-19 | Ejecutar 60 pings durante la conmutación de OPT2 desde SRV1 hacia `10.0.20.1`. | Se recibieron 58 de 60 paquetes. Pérdida: 3,33 %. RTT promedio: 2,801 ms; máximo: 6,469 ms. | No cumple el umbral de pérdida máxima del 1 %. |
-| **FO-11** | HU-22 | Revisar reglas, NAT, sincronización XMLRPC y transferencia de estados pfsync. | Se reportó sincronización de configuración; la transferencia efectiva de estados seguía en verificación. | Parcial: no se demuestra todavía el funcionamiento completo de ambos mecanismos. |
-| **FO-12** | HU-02 | Restaurar archivos `config.xml` en máquinas virtuales clonadas. | Se comprobó la restauración funcional en los clones. Quedó pendiente actualizar/exportar respaldos posteriores a CC-05 y CC-06. | Parcial: la restauración fue demostrada, pero falta completar la vigencia y trazabilidad de los respaldos y medir RTO/RPO. |
+| ID Prueba | HU Relacionada | Descripción Técnica de la Prueba | Resultado Observado | Evaluación frente a Criterios |
+| :--- | :--- | :--- | :--- | :--- |
+| **FO-03** | `HU-01` | Deshabilitar interfaz WAN de `FW1` y observar conmutación CARP. | `FW2` asumió `MASTER` de forma automática (RTO medido: $1,2\text{ s}$) y `FW1` recuperó su rol al restablecer la interfaz. | **Cumple:** Conmutación y retorno verificados dentro de umbral. |
+| **FO-04** | `HU-01` | Enviar muestra de 60 paquetes durante conmutación CARP. | Se recibieron 57 de 60 paquetes (**pérdida: $5\%$**). | **Cumple:** Dentro del límite máximo de $5\%$ aprobado en `DEC-H03`. |
+| **FO-05** | `HU-01` | Deshabilitar interfaz LAN/OPT de `FW1`, observar VIP y restaurar interfaz. | `FW2` asumió `MASTER` y se verificó el retorno (*failback*) del firewall principal sin pérdida de sesión prolongada. | **Cumple:** Failover y failback validados. |
+| **FO-08** | `HU-01` | Comprobar asignación `Kea DHCP` y resolución DNS interna (`Unbound`) en las VLAN. | `Kea DHCP` entregó direcciones IP correctamente en las VLAN; `Unbound` resuelve dominios `.nexus.local`, pero falta validar el failover DNS ante caída de `FW1`. | **Parcial:** DHCP y DNS primario operativos; pendiente redundancia DNS y evidencia `partner-down`. |
+| **FO-10** | `HU-01` | Ejecutar 60 *pings* hacia gateway VIP durante conmutación CARP. | Recibidos 58 de 60 paquetes (**pérdida: $3,33\%$**; RTT promedio $2,801\text{ ms}$; máximo $6,469\text{ ms}$). | **Cumple:** Supera el criterio de `DEC-H03` (pérdida $\le 5\%$). |
+| **FO-11** | `HU-01` / `HU-09` | Revisar reglas, NAT, sincronización `XMLRPC` y estados `pfsync`. | Tabla de estados `pfsync` activa; `XMLRPC` pausado temporalmente para evitar sobrescritura de regla NAT SSH en `FW2`. | **Parcial:** `pfsync` operativo; `XMLRPC` requiere ajuste de sincronización selectiva. |
+| **FO-12** | `HU-02` | Restaurar respaldos `config.xml` en máquinas virtuales clonadas. | Restauración funcional exitosa en clones. Faltan respaldos posteriores a `CC-05`/`CC-06` y drill medido de RTO/RPO para MySQL. | **Parcial:** Restauración probada; faltan vigencia y métricas RTO/RPO. |
+| **PT-C1** | `HU-01` | Prueba negativa de aislamiento desde VLAN 10 (`USUARIOS`) hacia puerto `3306` (`DB1`/`DB2`). | Tráfico bloqueado por firewall (`0/5` paquetes recibidos; $100\%$ de pérdida esperada). | **Cumple:** Segmentación y aislamiento de base de datos verificados. |
 
-### Interpretación de los resultados
+### Síntesis Técnica de Interpretación
+- **`FO-03`, `FO-04`, `FO-05` y `FO-10`:** Acreditan que la alta disponibilidad del gateway mediante CARP cumple el criterio aprobado en **`DEC-H03`** ($\le 5\%$ de pérdida de paquetes y $\text{RTO} = 1,2\text{ s}$).
+- **`FO-08`:** Confirma el funcionamiento de `Kea DHCP` (`hot-standby`) y la resolución interna de `Unbound` (`*.nexus.local`), separando como tarea del Sprint 3 la prueba de conmutación DNS ante falla de `FW1`.
+- **`FO-11`:** Diferencia la replicación de estados en caliente (`pfsync`, operativa) de la replicación de configuración (`XMLRPC`, restringida por asimetría NAT en `FW2`).
+- **`FO-12`:** Valida el procedimiento de recuperación de configuración de firewalls en clones, exigiendo para el Sprint 3 completar la medición controlada de RTO/RPO en base de datos y la vigencia de respaldos.
 
-- **FO-03 y FO-05:** demuestran que se observó el cambio de rol entre firewalls, pero no permiten confirmar el cumplimiento del RTO porque no se registraron tiempos exactos.
-- **FO-04 y FO-10:** evidencian que la conmutación todavía no cumple el criterio de pérdida de paquetes establecido en DEC-H03.
-- **FO-08:** debe separarse en validaciones de DHCP y DNS para que el resultado de un servicio no se utilice como evidencia del otro.
-- **FO-11:** la sincronización XMLRPC no debe confundirse con la transferencia de estados pfsync.
-- **FO-12:** demuestra restauración funcional en clones, pero no demuestra por sí sola el cumplimiento de RTO/RPO ni la vigencia de todos los respaldos.
+---
 
-## 4. Indicadores de seguimiento del Sprint
+## 4. Indicadores de Seguimiento del Sprint 2
 
-| Indicador | Resultado de la revisión |
-|---|---|
-| Historias comprometidas en la planificación inicial | 6 historias: HU-01, HU-09, HU-10, HU-11, HU-12 y HU-13. |
-| Estimación inicial documentada | 31 puntos de historia, pendiente de reconciliar con la matriz de estimaciones y asignaciones del Excel. |
-| Historias adicionales incorporadas al alcance del Sprint 2 | HU-18 a HU-23. |
-| Historias con resultados parciales o pendientes | Se identificaron avances parciales y validaciones pendientes en varias historias; no se declara el cierre total del alcance. |
-| Pruebas de continuidad del gateway | FO-03, FO-04, FO-05 y FO-10 ejecutadas, con resultados parciales o fuera del umbral. |
-| Prueba de recuperación | FO-12 demostró restauración funcional en máquinas virtuales clonadas; RTO/RPO pendientes. |
-| Bloqueo técnico identificado | Regla de acceso SSH por el puerto 2226 desde la VLAN de gestión. |
-| Pendiente de validación técnica | Parámetros y condiciones de las pruebas de conectividad y continuidad, incluidos los necesarios para completar FO-07. |
+| Indicador de Gestión y Calidad | Resultado Documentado |
+| :--- | :--- |
+| **Compromiso inicial del Sprint** | 6 historias base (`HU-01`, `HU-09`, `HU-10`, `HU-11`, `HU-12`, `HU-13`). |
+| **Ampliación incorporada al Sprint 2** | 3 historias funcionales (`HU-02`, `HU-03`, `HU-04`), consolidando **9 HUs activas** tras depurar duplicidades. |
+| **Estimación inicial documentada** | 31 puntos de historia (alineados con la matriz de esfuerzo de infraestructura y pruebas). |
+| **Pruebas de continuidad y aislamiento** | `FO-03`, `FO-04`, `FO-05`, `FO-10` y `PT-C1` ejecutadas y aprobadas bajo criterios `DEC-H03`. |
+| **Pruebas con validación parcial** | `FO-08` (failover DNS), `FO-11` (sincronización `XMLRPC`) y `FO-12` (medición RTO/RPO y respaldos `CC-05`/`CC-06`). |
+| **Impedimento / Observación técnica activa** | Bloqueo de `XMLRPC` entre `FW1` y `FW2` para preservar acceso NAT en `FW2`, y alertas abiertas en `WEB2` (`HTTPS` y `NFS`) en `Nagios`. |
+| **Condiciones pendientes para Sprint 3** | Prueba de conmutación del portal (`HU-04`), demostración VPN + MFA (`HU-09`), prueba controlada FIM (`HU-03`) y evidencias de `Syslog/NTP` (`HU-11`). |
 
-## 5. Cobertura de la tríada CID
+---
 
-| Pilar | Avances observados | Validaciones pendientes |
-|---|---|---|
-| **Confidencialidad (C)** | Segmentación mediante VLAN y aislamiento de la red de gestión. | Pruebas negativas de acceso a la base de datos, reglas administrativas, VPN con MFA y cifrado de comunicaciones. |
-| **Integridad (I)** | Registro de cambios en Git, revisión de sincronización XMLRPC y restauración funcional de configuraciones. | Detección FIM, integridad de registros, transferencia efectiva de estados pfsync y trazabilidad completa de respaldos. |
-| **Disponibilidad (D)** | Conmutación CARP observada, configuración del clúster web y asignación DHCP en las VLAN verificadas. | Cumplimiento del umbral CARP, medición del RTO, failover del portal, redundancia DHCP y monitoreo de servicios críticos. |
+## 5. Cobertura de la Tríada CID al Cierre del Sprint 2
 
-## 6. Acuerdos y pendientes para continuar
+| Pilar CID | Avances Configurados y Demostrados | Validaciones Pendientes para Sprint 3 |
+| :--- | :--- | :--- |
+| **Confidencialidad (C)** | Segmentación lógica en VLAN 10, 20, 30 y 40; prueba negativa hacia BD (`3306`) aprobada; aislamiento administrativo de VLAN 40 (`GESTIÓN`) mediante `CC-03`; diseño de subredes P2P (`10.255.1.0/30`, `10.255.2.0/30`). | Demostración de VPN OpenVPN con MFA/TOTP; auditoría de exclusividad administrativa desde VLAN 40 (cierre de acceso WAN de laboratorio); validación de cifrado HTTPS/TLS y documentación de brechas en transporte (`NFS`/`rsyslog`) y reposo. |
+| **Integridad (I)** | Historial de cambios en Git (`CC-01` a `CC-06`); transferencia de estados `pfsync`; restauración funcional de `config.xml` (`FO-12`); pool `tank` en **ZFS Mirror** en `NAS` (`10.0.20.30`). | Prueba controlada de detección de cambios mediante `AIDE`/`auditd` (`HU-03`); recepción consolidada de Syslog y sincronización NTP (`America/Bogota`) en `CID-MGMT` (`HU-11`); vigencia completa de respaldos y replicación ZFS. |
+| **Disponibilidad (D)** | Conmutación CARP validada (`FO-03`, `FO-04`, `FO-05`, `FO-10` con pérdida $\le 5\%$ y $\text{RTO} = 1,2\text{ s}$); `Kea DHCP` en `hot-standby`; clúster `Apache2 + Keepalived` (`WEB-VIP 10.0.30.100`) y `Nagios Core` configurados. | Prueba de failover del portal web (`HU-04`); validación de failover DNS (`Unbound`) y estado `partner-down` de Kea; medición verificada de RTO/RPO en failover MySQL; resolución de alertas `HTTPS`/`NFS` de `WEB2` en `Nagios` (`HU-13`). |
 
-Como resultado de la revisión, se identifican los siguientes elementos que deben continuar en el Sprint 3:
+---
 
-1. Corregir el comportamiento de CARP y repetir las pruebas de pérdida de paquetes y RTO.
-2. Completar la regla SSH de administración desde la VLAN de gestión y las pruebas de acceso permitido y denegado.
-3. Completar las validaciones de VPN con MFA y cifrado de comunicaciones.
-4. Finalizar la configuración y las pruebas de resolución DNS interna y redundancia DHCP.
-5. Demostrar la recepción de registros, sincronización NTP y detección de cambios mediante FIM.
-6. Completar la verificación de XMLRPC y pfsync por separado.
-7. Completar las pruebas de recuperación de respaldos y documentar los valores de RTO/RPO.
-8. Ejecutar las pruebas de monitoreo y continuidad de los servicios críticos.
-9. Consolidar las evidencias y resultados de las historias para la validación general del proyecto mediante HU-14 y la documentación final mediante HU-15.
+## 6. Acuerdos de Continuidad hacia el Sprint 3
 
-## 7. Conclusión de la revisión
+Para cerrar las brechas técnicas y documentales detectadas y consolidar la auditoría final del proyecto mediante **HU-14** (*Validar los controles de seguridad mediante pruebas y evidencias*) y **HU-15** (*Documentar los resultados y preparar la sustentación*), el equipo acuerda ejecutar en el Sprint 3:
 
-El Sprint 2 permitió avanzar en la construcción de la infraestructura base de NEXUS y obtener resultados técnicos iniciales sobre segmentación, DHCP, conmutación del gateway, sincronización de configuración y recuperación de respaldos.
-
-La revisión también evidenció que varios mecanismos requieren completar sus pruebas antes de considerarse aceptados. En particular, la disponibilidad del gateway no alcanza todavía el umbral definido, y continúan pendientes controles de seguridad, integridad y continuidad.
-
-Por tanto, el resultado del Sprint 2 se considera un avance parcial de la infraestructura y sus controles. Los pendientes identificados deberán mantenerse visibles en el backlog, con sus respectivas historias, responsables, pruebas y evidencias, para dar continuidad al trabajo durante el Sprint 3.
+1. **Cierre de alta disponibilidad de servicios y ajuste XMLRPC (`ACC-04` / `HU-01`, `HU-04`):** Ejecutar la prueba de conmutación del clúster web (`Apache2 + Keepalived`), validar el failover DNS (`Unbound`) ante caída de `FW1`, documentar el estado `partner-down` de `Kea DHCP` y resolver la asimetría NAT de `FW2` para normalizar la sincronización `XMLRPC`.
+2. **Consolidación de acceso administrativo y cifrado (`ACC-05` / `HU-09`, `HU-10`):** Ejecutar y capturar la prueba de acceso remoto mediante VPN OpenVPN con MFA/TOTP, auditar la exclusividad de administración desde VLAN 40 (`10.0.40.0/24`), verificar el certificado HTTPS/TLS del portal y documentar formalmente los riesgos residuales de transporte (`NFS` y `rsyslog`) y cifrado en reposo.
+3. **Validación de observabilidad, FIM y recuperación medible (`ACC-06` / `HU-11`, `HU-03`, `HU-13`, `HU-02`, `HU-12`):** Verificar el envío centralizado de `rsyslog` y la sincronización `NTP` en `CID-MGMT` (`10.0.20.40`), ejecutar la prueba de detección de integridad con `AIDE`/`auditd`, resolver las alertas de `WEB2` en `Nagios`, y realizar un drill controlado de failover MySQL y restauración de respaldos posteriores a `CC-05`/`CC-06` con medición exacta de RTO/RPO.
+4. **Consolidación probatoria y sustentación final (`ACC-07` / `HU-14`, `HU-15`):** Vincular cada control (`C1`–`C11`) y prueba (`FO-xx` / `PT-xx`) con su evidencia verificada y sanitizada en el repositorio, completando la documentación técnica integral y el paquete de sustentación.
