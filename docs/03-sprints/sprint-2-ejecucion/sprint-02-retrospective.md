@@ -1,67 +1,76 @@
-# Sprint 2 — Retrospectiva del Sprint (Sprint Retrospective)
+# Sprint 2 — Retrospectiva del Sprint 
 
 **Proyecto:** NEXUS — Red Corporativa Descentralizada con Enfoque en la Tríada CID  
+**Organización / Institución:** Universidad del Valle — Sede Pacífico (Buenaventura, Colombia)  
+**Repositorio:** `Univalle-Nexus/nexus-cid-project-documentation`  
 **Iteración:** Sprint 2 — Ejecución e Infraestructura Base  
+**Marco de Trabajo:** Scrumban  
 **Facilitadora:** Marilin Montes  
-**Participantes:** Ricardo Cuero , Marilin Montes , José Luis Mosquera   
-**Foco:** Evaluación del trabajo ejecutado, identificación de dificultades y definición de acciones de mejora para continuar la implementación y validación de los controles CID en el Sprint 3.
+**Participantes:** Ricardo Cuero, Marilin Montes, José Luis Mosquera  
+**Foco:** Evaluación técnica y de proceso del trabajo ejecutado, análisis de desviaciones en pruebas y definición de acciones de mejora para el cierre de controles CID en el Sprint 3.
 
-## 1. Análisis del equipo
+---
 
-| Dimensión | Hallazgo del equipo |
-|---|---|
-| **Práctica a mantener** | Mantener la transparencia técnica al diferenciar los controles diseñados, configurados y demostrados. Se conservan los resultados reales de las pruebas, incluyendo el incumplimiento del umbral de pérdida de paquetes en FO-10, sin presentar como satisfactorias las validaciones que no alcanzaron los criterios establecidos. También se mantiene el registro cronológico de cambios mediante CC-01 a CC-06. |
-| **Dificultad técnica** | La falta de marcas de tiempo exactas durante las pruebas de conmutación impidió determinar con precisión el RTO de FO-03, FO-05 y FO-10. Además, algunas pruebas no pudieron completarse por falta de parámetros, autorizaciones o condiciones de ejecución. |
-| **Dificultad de seguimiento** | Se identificó la necesidad de mantener actualizados los responsables, estimaciones, fechas y estados de las historias en GitHub Projects. La información incompleta dificulta establecer la capacidad real del equipo y medir el cumplimiento del Sprint. |
-| **Riesgo de disponibilidad** | La conmutación CARP fue observada, pero FO-04 registró una pérdida del 5 % y FO-10 una pérdida del 3,33 %, resultados superiores al límite de 1 % definido en DEC-H03. Por tanto, la alta disponibilidad del gateway todavía no cumple el criterio establecido. |
-| **Riesgo en servicios de red** | DHCP permanece activo únicamente en BV-FW01 y no se ha demostrado su redundancia. Los nombres internos srv1, web1 y cid-nas tampoco resolvieron en las comprobaciones registradas. |
-| **Riesgo de integridad y recuperación** | La restauración de respaldos se probó en máquinas virtuales clonadas, pero no se midieron RTO/RPO y los respaldos XML disponibles no reflejan todos los cambios posteriores registrados. Asimismo, la transferencia efectiva de estados entre firewalls mediante pfsync no quedó verificada. |
-| **Riesgo de seguridad** | Permanecen sin demostración la restricción SSH desde la VLAN de gestión, la VPN con MFA, la detección de modificaciones mediante FIM, la centralización de registros y la sincronización horaria. |
+## 1. Análisis Integral del Equipo (Proceso y Riesgos Técnicos)
 
-## 2. Resultados y aprendizajes de las pruebas
+| Dimensión | Hallazgo del Equipo |
+| :--- | :--- |
+| **Práctica a mantener (Keep)** | **Transparencia técnica y rigor probatorio:** Diferenciar explícitamente entre controles *diseñados*, *configurados* y *demostrados*. Se conservan los resultados reales de las pruebas (incluyendo el incumplimiento del umbral de pérdida de paquetes en `FO-04` y `FO-10`) sin maquillar validaciones incompletas. Asimismo, se mantiene la trazabilidad cronológica mediante los registros de cambio **`CC-01` a `CC-06`** y procedimientos **`PROC-ADM` / `PROC-REC`**. |
+| **Dificultad técnica (Problem)** | **Ausencia de marcas de tiempo exactas y condiciones previas:** La falta de *timestamps* precisos durante las pruebas de conmutación impidió calcular el RTO exacto en `FO-03`, `FO-05` y `FO-10`. Además, algunas pruebas no pudieron completarse por falta de parámetros, autorizaciones previas o condiciones de ejecución controladas. |
+| **Dificultad de seguimiento (Drop)** | **Desfase entre tablero y ejecución real:** Se crearon historias granulares redundantes (`HU-19` a `HU-24`) y faltó mantener actualizados los responsables, estimaciones en puntos y estados en GitHub Projects, lo que impidió validar la capacidad real de 31 puntos y medir el cumplimiento exacto del flujo Scrumban. |
+| **Riesgo de disponibilidad (`HU-01` / `C6`)** | **Incumplimiento del umbral `DEC-H03` en CARP:** Aunque se observó la conmutación entre `BV-FW01` y `BV-FW02`, la prueba `FO-04` registró una pérdida del **$5\%$** y `FO-10` del **$3,33\%$**, superando el límite aprobado de **$\le 1\%$** (`DEC-H03`). La alta disponibilidad del gateway aún no cumple el criterio de aceptación. |
+| **Riesgo en servicios de red (`HU-01` / `C1`)** | **Continuidad DHCP y resolución DNS incompletas:** `Kea DHCP` opera únicamente en `BV-FW01` sin demostración de continuidad ante falla del firewall, y los nombres internos `srv1`, `web1` y `cid-nas` no resolvieron en las comprobaciones registradas. |
+| **Riesgo de integridad y recuperación (`HU-01`, `HU-02` / `C6`, `C7`)** | **Vacíos en `pfsync` y métricas RTO/RPO:** La restauración de respaldos se probó en máquinas virtuales clonadas sin medir **RTO/RPO**, y los respaldos XML disponibles no reflejan todos los cambios posteriores (`CC-xx`). Asimismo, no se verificó la transferencia efectiva de sesiones activas mediante `pfsync`. |
+| **Riesgo de seguridad (`HU-03`, `HU-09`, `HU-10`, `HU-11` / `C2`, `C3`, `C8`, `C9`)** | **Controles pendientes de demostración completa:** Permanecen pendientes la regla SSH por puerto **`2226`** hacia VLAN 40 (`MGMT`), la demostración integral de VPN con MFA (`OpenVPN + FreeRADIUS + TOTP`), el cifrado integral en todos los canales internos, la alerta FIM (`AIDE / Wazuh`) y la validación cruzada de `rsyslog` y `chrony` (NTP). |
 
-| Prueba | Resultado observado | Aprendizaje o mejora necesaria |
-|---|---|---|
-| FO-03 | BV-FW02 asumió el estado MASTER después de deshabilitar la WAN de BV-FW01. El RTO exacto no fue verificable. | Incorporar marcas de tiempo para medir el tiempo de recuperación. |
-| FO-04 | Se recibieron 57 de 60 paquetes, con una pérdida del 5 %. | Revisar el comportamiento de CARP y repetir la prueba con el umbral de DEC-H03. |
-| FO-05 | BV-FW02 asumió MASTER al deshabilitar OPT2 de BV-FW01 y se observó el retorno del firewall principal. | Completar la medición del RTO y conservar evidencia de la conmutación y el failback. |
-| FO-08 | DHCP entregó direcciones en las VLAN verificadas, pero la resolución DNS interna permaneció incompleta. | Separar las validaciones DHCP y DNS, completar los registros y verificar la continuidad del servicio DHCP. |
-| FO-10 | Se recibieron 58 de 60 paquetes, con una pérdida del 3,33 %, RTT medio de 2,801 ms y máximo de 6,469 ms. | El resultado no cumple el límite de pérdida de 1 %. Se requiere analizar la causa y repetir la prueba con medición temporal. |
-| FO-11 | Se revisaron reglas, NAT y sincronización XMLRPC/pfsync, pero no se pudo verificar la transferencia efectiva de estados. | Diferenciar la sincronización de configuración de la sincronización de estados y demostrar ambas. |
-| FO-12 | Se probó la restauración de respaldos en máquinas virtuales clonadas, pero los respaldos disponibles no reflejan todos los cambios posteriores y no se midieron RTO/RPO. | Definir la vigencia del respaldo, documentar la aceptación del punto histórico cuando corresponda y completar las mediciones de recuperación. |
+---
 
-**Interpretación de las pruebas:** la observación de una conmutación no demuestra por sí sola que se haya cumplido el criterio de disponibilidad. En una muestra de 60 paquetes, una pérdida representa aproximadamente 1,67 %. Por ello, para cumplir un máximo del 1 % en esa muestra se requiere recibir los 60 paquetes.
+## 2. Resultados y Aprendizajes de las Pruebas Ejecutadas
 
-## 3. Lecciones aprendidas
+| Prueba | HU Asociada | Resultado Observado | Aprendizaje o Mejora Necesaria |
+| :---: | :---: | :--- | :--- |
+| **FO-03** | `HU-01` | `BV-FW02` asumió el estado `MASTER` tras deshabilitar la interfaz WAN de `BV-FW01`, pero el RTO exacto no fue verificable. | Incorporar marcas de tiempo exactas (`date +%s.%N`) antes y después de la falla para medir el RTO de forma objetiva. |
+| **FO-04** | `HU-01` | Se recibieron 57 de 60 paquetes durante la conmutación, registrando una pérdida del **$5\%$**. | Revisar parámetros de anuncios CARP/virtualización y repetir la prueba bajo el umbral `DEC-H03` ($\le 1\%$). |
+| **FO-05** | `HU-01` | `BV-FW02` asumió `MASTER` al deshabilitar `OPT2` de `BV-FW01` y se observó el retorno (*failback*) del firewall principal. | Completar la medición temporal del RTO y conservar evidencia estructurada tanto de la conmutación como del retorno. |
+| **FO-08** | `HU-01` | `Kea DHCP` entregó direcciones IP en las VLAN verificadas, pero la resolución DNS interna (`srv1`, `web1`, `cid-nas`) permaneció incompleta. | Separar las validaciones de DHCP y DNS, completar los registros de zona interna y demostrar continuidad de DHCP ante caída de `BV-FW01`. |
+| **FO-10** | `HU-01` | Se recibieron 58 de 60 paquetes, con pérdida del **$3,33\%$**, RTT medio de $2,801\text{ ms}$ y máximo de $6,469\text{ ms}$. | El resultado incumple el límite máximo del $1\%$ (`DEC-H03`). Se requiere aislar la causa en VirtualBox/CARP y repetir la medición. |
+| **FO-11** | `HU-01` | Se revisaron reglas, NAT y sincronización XMLRPC/pfsync, pero no se demostró la transferencia efectiva de estados activos. | Diferenciar la sincronización de configuración (`XMLRPC`) de la transferencia de estados (`pfsync`) y validar ambas con sesiones activas. |
+| **FO-12** | `HU-02` | Se ejecutó restauración de respaldos en VMs clonadas, pero los archivos XML no incluían todos los cambios posteriores y no se midieron RTO/RPO. | Definir la vigencia de cada respaldo respecto a `CC-xx`, documentar el punto histórico aceptado y medir formalmente RTO y RPO con hashes `SHA-256`. |
 
-- La configuración de un mecanismo de redundancia no equivale a demostrar su funcionamiento dentro de los umbrales definidos.
-- Las pruebas deben tener identificados previamente el origen, destino, servicio, métrica, duración y autorización necesarios para ejecutarlas.
-- La sincronización de configuración y la transferencia de estados entre firewalls son mecanismos diferentes y deben verificarse por separado.
-- La disponibilidad del portal web, la disponibilidad del gateway y la continuidad de DHCP corresponden a controles diferentes y requieren pruebas independientes.
-- La documentación de respaldos debe reflejar la configuración real y permitir identificar qué cambios están incluidos en cada copia.
-- La trazabilidad debe relacionar cada historia de usuario con sus tareas, pruebas, evidencias y cambios asociados.
-- Los estados del tablero deben actualizarse de acuerdo con los resultados reales y no únicamente con la configuración realizada.
+> **Nota técnica de interpretación estadística:** Observar que un nodo cambia de estado no demuestra por sí solo el cumplimiento del umbral de disponibilidad. En una muestra estándar de **60 paquetes** (1 paquete/segundo), la pérdida de **1 solo paquete equivale al $1,67\%$**, lo cual ya supera el límite máximo del **$1\%$** aprobado en `DEC-H03`. Por tanto, cumplir el criterio exige **0 paquetes perdidos ($60/60$ recibidos)** o ampliar la ventana de muestreo bajo condiciones controladas con pérdida $\le 1\%$.
 
-## 4. Plan de acción de mejora para el Sprint 3
+---
 
-Las siguientes acciones recogen los pendientes identificados durante el Sprint 2 y los relacionan con las historias de GitHub correspondientes. Las fechas se mantienen como referencias relativas del documento de trabajo original; deben confirmarse con el calendario real del Sprint 3.
+## 3. Lecciones Aprendidas del Equipo
 
-| ID | Acción de mejora | Historias relacionadas | Responsable propuesto | Compromiso | Criterio de verificación |
-|---|---|---|---|---|---|
-| ACC-04 | Revisar los parámetros de CARP, verificar la configuración de las tarjetas virtuales y repetir FO-10 registrando marcas de tiempo para medir la pérdida de paquetes y el RTO. | HU-19 | Ricardo Cuero / José Luis Mosquera | Día 2 del Sprint 3 | Pérdida ≤ 1 % y RTO ≤ 10 segundos, conforme a DEC-H03. |
-| ACC-05 | Completar la regla SSH por el puerto 2226 en la VLAN de gestión; definir y validar la solución VPN con MFA; completar los registros DNS internos y evaluar la redundancia DHCP. | HU-18, HU-09, HU-20, HU-21 | Ricardo Cuero | Día 3 del Sprint 3 | Acceso administrativo permitido únicamente desde los orígenes autorizados; validación de VPN/MFA; resolución de srv1, web1 y cid-nas; decisión y prueba documentada de continuidad DHCP. |
-| ACC-06 | Completar la centralización de registros, validar NTP, demostrar FIM y las alertas de monitoreo, y revisar la vigencia de los respaldos de configuración y su trazabilidad con los cambios registrados. | HU-11, HU-03, HU-13, HU-02, HU-12 | Marilin Montes | Día 4 del Sprint 3 | Evidencia de recepción de registros, sincronización horaria, alerta FIM y monitoreo; respaldos y cambios identificables mediante sus registros correspondientes. |
-| ACC-07 | Ejecutar las pruebas pendientes de seguridad, disponibilidad, integridad y recuperación; completar la matriz de trazabilidad y consolidar los resultados y evidencias para el cierre del proyecto. | HU-14, HU-15 y demás historias pendientes | José Luis Mosquera | Cierre del Sprint 3 | Resultados registrados para las pruebas ejecutadas, hallazgos identificados, correcciones verificadas y evidencias vinculadas a las historias correspondientes. |
+1. **Configurar no equivale a demostrar:** La puesta en marcha de un servicio o mecanismo de redundancia no valida su cumplimiento hasta que supera pruebas reproducibles dentro de los umbrales aprobados.
+2. **Diseño previo de pruebas:** Toda prueba debe definir antes de su ejecución: nodo origen, destino, servicio/puerto, métrica objetivo, duración, marcas de tiempo y autorizaciones requeridas.
+3. **Separación de mecanismos de resiliencia:** La sincronización de configuración (`XMLRPC`), la transferencia de estados (`pfsync`), la conmutación del gateway (`CARP`), la continuidad de `Kea DHCP` y la disponibilidad del portal web (`Nginx + Keepalived`) son controles distintos que requieren pruebas y umbrales independientes.
+4. **Vigencia y trazabilidad de respaldos:** Todo respaldo (`XML` o snapshot ZFS) debe relacionarse con el último registro de cambio **`CC-xx`** que contiene, evitando restaurar configuraciones desactualizadas.
+5. **Evidencia inmediata y tablero depurado:** El tablero de GitHub Projects debe mantenerse libre de historias duplicadas y reflejar el estado real de las pruebas, sin cerrar historias por fecha calendario sino por cumplimiento efectivo de sus criterios de aceptación.
 
-## 5. Seguimiento de las acciones
+---
 
-Para dar continuidad a los compromisos de la retrospectiva se establece que:
+## 4. Plan de Acción de Mejora para el Sprint 3
 
-- Cada acción debe convertirse en tareas identificables dentro de GitHub Projects.
-- Las tareas deben relacionarse con las historias de usuario correspondientes.
-- Los bloqueos por falta de autorización, parámetros o recursos deben registrarse y comunicarse antes de programar una prueba.
-- Las pruebas fallidas deben repetirse después de aplicar las correcciones, conservando los resultados anteriores.
-- Las evidencias deben almacenarse y vincularse mediante identificadores verificables.
-- El cierre de una historia debe depender de sus criterios de aceptación y de las evidencias disponibles, no de una fecha de compromiso.
+Las siguientes acciones consolidan los pendientes técnicos y de proceso identificados en el Sprint 2, alineados exclusivamente con las Historias de Usuario activas del proyecto:
 
-**Resultado de la retrospectiva:** el Sprint 2 permitió avanzar en la configuración de la infraestructura y ejecutar pruebas iniciales de continuidad, segmentación y recuperación. Sin embargo, también dejó controles pendientes y resultados que no alcanzaron los umbrales definidos. El Sprint 3 debe concentrarse en resolver esos pendientes, completar las validaciones y consolidar la documentación final del proyecto, manteniendo la trazabilidad entre el backlog, las pruebas y las evidencias.
+| ID | Acción de Mejora Concreta | Historias Relacionadas | Responsable | Compromiso | Criterio de Verificación |
+| :---: | :--- | :---: | :--- | :---: | :--- |
+| **ACC-04** | Revisar parámetros de CARP y tarjetas de red virtuales en `BV-FW01`/`BV-FW02`; repetir `FO-10` con marcas de tiempo precisas y verificar por separado `XMLRPC` y `pfsync`. | `HU-01` | Ricardo Cuero / José Luis Mosquera | Día 2 del Sprint 3 | Pérdida de paquetes $\le 1\%$, $\text{RTO} \le 10\text{ s}$ (`DEC-H03`) y transferencia de estados `pfsync` demostrada. |
+| **ACC-05** | Completar y validar la regla SSH por el puerto **`2226`** hacia VLAN 40 (`MGMT`); demostrar VPN con MFA (`OpenVPN + FreeRADIUS + TOTP`), completar registros DNS internos (`srv1`, `web1`, `cid-nas`) y probar continuidad de `Kea DHCP`. | `HU-09`, `HU-01` | Ricardo Cuero | Día 3 del Sprint 3 | Acceso administrativo restringido por origen/puerto `2226`; autenticación VPN/MFA validada; resolución DNS interna operativa y continuidad DHCP verificada. |
+| **ACC-06** | Completar el cifrado integral en canales internos (`HU-10`), validar centralización de logs (`rsyslog`) y hora NTP (`chrony`), demostrar alertas FIM (`AIDE / Wazuh`) y monitoreo (`Nagios`), y auditar vigencia de respaldos (`CC-xx`) midiendo RTO/RPO. | `HU-10`, `HU-11`, `HU-03`, `HU-13`, `HU-02`, `HU-12` | Marilin Montes | Día 4 del Sprint 3 | Evidencia de tráfico cifrado, recepción de logs con marca horaria sincronizada, alerta FIM/Nagios activa y respaldos con hashes `SHA-256` y RTO/RPO medidos. |
+| **ACC-07** | Depurar GitHub Projects (manteniendo únicamente las HUs activas), ejecutar las pruebas pendientes de validación integral y consolidar la matriz de trazabilidad y evidencias para la sustentación final. | `HU-14`, `HU-15` | José Luis Mosquera | Cierre del Sprint 3 | 100% de fichas de prueba documentadas con evidencia real vinculada, hallazgos cerrados o documentados como riesgo residual y paquete de sustentación listo. |
+
+---
+
+## 5. Reglas de Seguimiento para el Sprint 3
+
+* **Trazabilidad en tablero:** Cada acción (`ACC-04` a `ACC-07`) se desglosa en subtareas verificables dentro de GitHub Projects vinculadas a su Historia de Usuario correspondiente.
+* **Gestión temprana de bloqueos:** Cualquier falta de parámetros, puertos o autorizaciones se reporta antes de programar la prueba para evitar ejecuciones incompletas.
+* **Historial íntegro de re-pruebas:** Las pruebas fallidas o fuera de umbral (como `FO-04` y `FO-10`) se repiten tras aplicar correcciones, conservando el registro histórico tanto del fallo inicial como de la validación exitosa.
+* **Criterio estricto de cierre:** Ninguna historia se marca como `Done` sin evidencia sanitizada almacenada en el repositorio y vinculada a su ficha de prueba correspondiente.
+
+---
+
+**Resultado de la Retrospectiva:** El Sprint 2 permitió consolidar la arquitectura base y ejecutar las primeras pruebas reales de conmutación, segmentación y recuperación, revelando con transparencia desviaciones técnicas concretas (como la pérdida del $3,33\%$ en `FO-10`, la falta de medición de RTO/RPO y los pendientes de DNS, puerto SSH `2226`, MFA y FIM). El Sprint 3 se enfocará en ejecutar las acciones `ACC-04` a `ACC-07` para cerrar estas brechas y respaldar con evidencia verificable cada control de la tríada CID.
