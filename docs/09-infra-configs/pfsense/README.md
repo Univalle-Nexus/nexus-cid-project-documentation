@@ -7,3 +7,8 @@ Clúster activo-pasivo de firewalls perimetrales (CID-FW1: 10.20.0.10 MASTER y C
 * **Servicios:** **Kea DHCP HA**, **Suricata IDS** y **OpenVPN** (UDP 1194, pool 10.0.50.0/24) con **FreeRADIUS + TOTP** exclusivo en CID-FW1.
 * **Política:** Segmentación por 4 VLANs 802.1Q con reglas **Default-Deny**.
 
+
+
+## Diagrama: 01 arquitectura pfsense
+![01 arquitectura pfsense](01_arquitectura_pfsense.png)
+

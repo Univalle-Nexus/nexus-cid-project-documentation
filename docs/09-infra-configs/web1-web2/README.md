@@ -11,3 +11,8 @@ Clúster web activo-pasivo en la VLAN 30 (CID-WEB1: 10.0.30.5 MASTER, CID-WEB2: 
 ## Límites Declarados
 * Alertas abiertas en Nagios para WEB2 (HTTPS WARNING y NFS CRITICAL).
 
+
+
+## Diagrama: 01 ha web keepalived
+![01 ha web keepalived](01_ha_web_keepalived.png)
+

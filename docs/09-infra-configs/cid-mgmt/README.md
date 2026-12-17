@@ -16,3 +16,4 @@ Servidor central de gestión, observabilidad, auditoría y filtrado DNS en la VL
 * Nagios no monitorea Seconds_Behind_Source ni el rol activo/pasivo de MySQL.
 * Logs transmitidos sin TLS ni firma digital.
 
+

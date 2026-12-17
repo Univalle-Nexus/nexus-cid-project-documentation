@@ -15,3 +15,4 @@ Nodos críticos de la VLAN 20 (CID-SRV1: 10.0.20.5 primario y CID-SRV2: 10.0.20.
 * **BIND 9.20.24:** Primario (SRV1) y secundario (SRV2) con zonas directas/inversas y transferencia AXFR restringida mediante **TSIG**.
 * **Failover:** Probado deteniendo BIND en SRV1; SRV2 continuó respondiendo a AdGuard Home sin pérdida de paquetes.
 
+

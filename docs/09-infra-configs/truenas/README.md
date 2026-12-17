@@ -13,3 +13,4 @@ Servidor de almacenamiento compartido y respaldos cifrados en la VLAN 20 (10.0.2
 * Estrategia 3-2-1-1-0 parcial en laboratorio: faltan copia externa/remota, copia offline y segundo host ZFS.
 * Sin envío de logs hacia CID-MGMT.
 
+
