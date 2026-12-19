@@ -1,0 +1,24 @@
+﻿[ req ]
+default_bits       = 2048
+prompt             = no
+default_md         = sha256
+distinguished_name = dn
+req_extensions     = req_ext
+
+[ dn ]
+C  = CO
+ST = Valle del Cauca
+L  = Cali
+O  = Universidad del Valle
+OU = CID
+CN = web1.cid.local
+
+[ req_ext ]
+subjectAltName = @alt_names
+
+[ alt_names ]
+DNS.1 = web1.cid.local
+DNS.2 = portal.cid.local
+DNS.3 = mail1.cid.local
+IP.1  = 10.0.30.10
+IP.2  = 10.0.30.5

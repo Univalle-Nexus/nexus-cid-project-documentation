@@ -1,0 +1,28 @@
+﻿server {
+    listen 80;
+    server_name portal.cid.local web1.cid.local;
+
+    location /healthz {
+        access_log off;
+        return 200 "ok\n";
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name portal.cid.local web1.cid.local;
+
+    ssl_certificate     /etc/ssl/cid/web1.crt;
+    ssl_certificate_key /etc/ssl/cid/web1.key;
+
+    root /var/www/html;
+    index index.html index.htm;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

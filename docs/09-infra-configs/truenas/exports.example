@@ -1,0 +1,3 @@
+﻿# CID TrueNAS - Exportaciones NFS
+# Compartido para contenido web (web1 / web2)
+/mnt/pool-cid/web -network 10.0.30.0/24 -maproot=root

@@ -1,0 +1,35 @@
+﻿compatibility_level = 3.11
+default_database_type = cdb
+default_cache_db_type = lmdb
+myorigin = $mydomain
+smtpd_banner = $myhostname ESMTP
+inet_protocols = ipv4
+mynetworks_style = host
+mynetworks = 127.0.0.0/8
+mydestination = $myhostname, localhost, localhost.localdomain
+mailbox_size_limit = 0
+mailbox_command =
+alias_maps = $alias_database
+alias_database = cdb:/etc/aliases
+biff = no
+recipient_delimiter = +
+
+relayhost = [10.0.30.5]:25
+
+cyrus_sasl_config_path = /etc/postfix/sasl
+
+smtpd_tls_key_file = /etc/ssl/private/ssl-cert-snakeoil.key
+smtpd_tls_cert_file = /etc/ssl/certs/ssl-cert-snakeoil.pem
+smtpd_tls_security_level = may
+
+smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
+smtp_tls_security_level = may
+smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
+
+smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
+myhostname = mail2.cid.local
+inet_interfaces = all
+mydomain = cid.local
+relay_domains = cid.local
+smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_destination
+disable_vrfy_command = yes

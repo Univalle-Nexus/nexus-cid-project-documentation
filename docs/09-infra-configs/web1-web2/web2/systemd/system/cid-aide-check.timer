@@ -1,0 +1,10 @@
+﻿[Unit]
+Description=AIDE check CID cada 15 min (web2)
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=15min
+Unit=cid-aide-check.service
+
+[Install]
+WantedBy=timers.target
