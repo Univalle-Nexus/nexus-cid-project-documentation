@@ -1,0 +1,24 @@
+﻿# CID web2 - DMZ (VLAN 30) + NIC NAT para mantenimiento
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      dhcp6: false
+      addresses: [10.0.30.6/24]
+      routes:
+        - to: default
+          via: 10.0.30.2
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]
+        search: [cid.local]
+      match:
+        macaddress: "<REEMPLAZAR_MAC_WEB2>"
+      set-name: enp0s3
+    enp0s8:
+      dhcp4: true
+      dhcp6: false
+      dhcp4-overrides:
+        use-routes: true
+        use-dns: true
+        route-metric: 50
