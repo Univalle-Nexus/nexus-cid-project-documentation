@@ -1,0 +1,10 @@
+﻿myhostname = mail1.cid.local
+mydomain = cid.local
+myorigin = $mydomain
+inet_interfaces = all
+inet_protocols = ipv4
+mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
+mynetworks = 127.0.0.0/8 10.0.30.0/24
+relayhost = [10.0.30.6]:25
+home_mailbox = Maildir/
+smtpd_banner = $myhostname ESMTP
