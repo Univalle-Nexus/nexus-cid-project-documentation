@@ -1,0 +1,90 @@
+﻿<?xml version="1.0"?>
+<pfsense>
+  <version>23.3</version>
+  <system>
+    <optimization>normal</optimization>
+    <hostname>pfsense</hostname>
+    <domain>cid.local</domain>
+    <timezone>America/Bogota</timezone>
+    <user>
+      <name>admin</name>
+      <descr>System Administrator</descr>
+      <bcrypt-hash>&lt;REEMPLAZAR_HASH_BCRYPT&gt;</bcrypt-hash>
+      <uid>0</uid>
+      <priv>user-shell-access</priv>
+    </user>
+    <ssh>
+      <enable>enabled</enable>
+      <port>22</port>
+      <sshdkeyonly>both</sshdkeyonly>
+    </ssh>
+    <webgui>
+      <protocol>https</protocol>
+      <port>443</port>
+      <ssl-certref>&lt;REEMPLAZAR_CERT_REF&gt;</ssl-certref>
+    </webgui>
+  </system>
+
+  <interfaces>
+    <wan>
+      <if>em0</if>
+      <descr>WAN</descr>
+      <enable/>
+      <ipaddr>dhcp</ipaddr>
+    </wan>
+    <lan>
+      <if>em1</if>
+      <descr>LAN</descr>
+      <enable/>
+      <ipaddr>10.0.10.2</ipaddr>
+      <subnet>24</subnet>
+    </lan>
+    <opt1>
+      <if>em2</if>
+      <descr>DMZ</descr>
+      <enable/>
+      <ipaddr>10.0.30.2</ipaddr>
+      <subnet>24</subnet>
+    </opt1>
+    <opt2>
+      <if>em3</if>
+      <descr>GESTION</descr>
+      <enable/>
+      <ipaddr>10.0.40.2</ipaddr>
+      <subnet>24</subnet>
+    </opt2>
+  </interfaces>
+
+  <syslog>
+    <enable/>
+    <remoteserver>10.0.40.5:514</remoteserver>
+    <ipproto>ipv4</ipproto>
+    <sourceip>opt2</sourceip>
+  </syslog>
+
+  <filter>
+    <!-- Reglas de firewall sanitizadas (ajustar según exportación real) -->
+    <rule>
+      <type>pass</type>
+      <interface>opt2</interface>
+      <ipprotocol>inet</ipprotocol>
+      <protocol>tcp</protocol>
+      <source>
+        <address>10.0.40.5</address>
+      </source>
+      <destination>
+        <any/>
+        <port>22</port>
+      </destination>
+      <descr>Permitir SSH desde mgmt (10.0.40.5)</descr>
+    </rule>
+  </filter>
+
+  <!-- Certificados y llaves privadas omitidos intencionalmente -->
+  <cert>
+    <refid>&lt;REEMPLAZAR_CERT_REF&gt;</refid>
+    <descr>WebGUI Certificate</descr>
+    <crt>&lt;REEMPLAZAR_CERT_BASE64&gt;</crt>
+    <prv>&lt;REEMPLAZAR_KEY_BASE64&gt;</prv>
+  </cert>
+</pfsense>
