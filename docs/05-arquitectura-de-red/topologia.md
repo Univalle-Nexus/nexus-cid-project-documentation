@@ -1,5 +1,0 @@
-# Topologia de Red
-
-```mermaid
-
-```
